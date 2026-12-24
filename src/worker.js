@@ -61,8 +61,8 @@ function freshState() {
     settings: { focusMin: 25, breakMin: 5, autoNext: true },
     timer: { mode: "idle", running: false, endsAt: 0, left: 0, segStart: 0, round: 0 },
     people: {
-      left: { name: "자리 1", avatar: "🐰", todos: [] },
-      right: { name: "자리 2", avatar: "🐻", todos: [] },
+      left: { name: "뇽", avatar: "🐰", todos: [] },
+      right: { name: "양", avatar: "🐻", todos: [] },
     },
     log: {}, // { "2026-12-24": { left: ms, right: ms, rounds: n } }
   };
@@ -70,7 +70,7 @@ function freshState() {
 
 const clampText = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const AVATARS = ["🐰","🐻","🐱","🐶","🦊","🐼","🐹","🐧","🐥","🐨","🦁","🐯","🐸","🦄","🍓","🌷","⭐","☁️"];
-const DEFAULT_NAME = { left: "자리 1", right: "자리 2" };
+const DEFAULT_NAME = { left: "뇽", right: "양" };
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 export class StudyRoom extends DurableObject {
@@ -82,9 +82,9 @@ export class StudyRoom extends DurableObject {
     ctx.blockConcurrencyWhile(async () => {
       this.state = (await ctx.storage.get("state")) || freshState();
       this.auth = (await ctx.storage.get("auth")) || null;
-      // 예전 기본 이름(나/너)은 덜 헷갈리는 자리 이름으로
-      for (const [s, old] of [["left", "나"], ["right", "너"]]) {
-        if (this.state.people[s].name === old) this.state.people[s].name = DEFAULT_NAME[s];
+      // 예전 기본 이름(나/너, 자리 1/2)은 뇽/양으로
+      for (const [s, olds] of [["left", ["나", "자리 1"]], ["right", ["너", "자리 2"]]]) {
+        if (olds.includes(this.state.people[s].name)) this.state.people[s].name = DEFAULT_NAME[s];
       }
     });
   }
